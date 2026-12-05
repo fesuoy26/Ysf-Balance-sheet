@@ -112,12 +112,21 @@ const save = () => { LS.set('pfm_data', DATA); LS.set('pfm_queue', QUEUE); LS.se
 
 /* =============================================================== engine */
 function compute() {
-  const set = Object.fromEntries(DATA.settings.map(s => [s.key, s.value]));
+  // normalise: trim names / links so 'ALR ' and 'ALR' match, numbers become text
+  const tr = x => has(x) ? String(x).trim() : '';
+  const D = {};
+  TABS.forEach(t => { D[t] = (Array.isArray(DATA[t]) ? DATA[t] : []).map(r => {
+    const o = { ...r };
+    ['short', 'from', 'to', 'type', 'cat', 'cur', 'grade', 'key', 'name', 'cycle', 'status', 'atype', 'country', 'itype', 'active'].forEach(k => { if (k in o) o[k] = tr(o[k]); });
+    return o;
+  }); });
+
+  const set = Object.fromEntries(D.settings.map(s => [s.key, s.value]));
   const FX = num(set.FX) || 23.6, ALERT = num(set.AlertDays) || 30, SOON = num(set.SoonDays) || 7, SVCW = num(set.SvcWarn) || 500;
   const sar = (v, cur) => cur === 'INR' ? v / FX : v;
   const ent = {};
   GROUPS.forEach(([tab, g]) => DATA[tab].forEach(r => { if (has(r.short)) { const s = String(r.short).trim(); ent[s] = ent[s] ? { ...ent[s], dup: true } : { g, cur: g === 'SRC' ? '' : (r.cur || 'SAR'), r }; } }));
-  const tx = DATA.transactions.filter(t => has(t.date)).map(t => {
+  const tx = D.transactions.filter(t => has(t.date)).map(t => {
     const e = { ...t, date: normDate(t.date), amt: num(t.amt) };
     e.fg = t.from ? (ent[t.from]?.g || '?') : ''; e.tg = t.to ? (ent[t.to]?.g || '?') : '';
     e.fcur = t.from ? (ent[t.from]?.cur || '') : ''; e.tcur = t.to ? (ent[t.to]?.cur || '') : '';
@@ -136,23 +145,23 @@ function compute() {
   const upto = (from, to) => t => (!from || t.date >= from) && (!to || t.date <= to);
 
   // accounts
-  const accounts = DATA.accounts.filter(r => has(r.short)).map(r => {
+  const accounts = D.accounts.filter(r => has(r.short)).map(r => {
     const s = r.short, od = normDate(r.odate), cur = r.cur || 'SAR';
     const balAt = d => num(r.obal) + IN(s, upto(od, d)) - OUT(s, upto(od, d));
     const bal = balAt(null), last = [...(byFrom[s] || []), ...(byTo[s] || [])].reduce((m, t) => t.date > m ? t.date : m, '');
-    return { r, s, cur, od, balAt, bal, sar: sar(bal, cur), last, inn: IN(s, upto(od)), out: OUT(s, upto(od)), status: ent[s].dup ? 'Duplicate!' : bal < 0 ? 'Overdrawn' : 'Active' };
+    return { r, s, cur, od, balAt, bal, sar: sar(bal, cur), last, inn: IN(s, upto(od)), out: OUT(s, upto(od)), status: ent[s]?.dup ? 'Duplicate!' : bal < 0 ? 'Overdrawn' : 'Active' };
   });
   // cards
   const lastStmt = sd => { const [y, m, d] = parts(TODAY); if (d >= sd) return mkDate(y, m, Math.min(sd, dim(y, m))); const p = addMonths(mkDate(y, m, 1), -1); const [py, pm] = parts(p); return mkDate(py, pm, Math.min(sd, dim(py, pm))); };
   const dueAfter = (st, sd, dd) => { const [y, m] = parts(st); if (dd > sd) return mkDate(y, m, Math.min(dd, dim(y, m))); const n = addMonths(mkDate(y, m, 1), 1); const [ny, nm] = parts(n); return mkDate(ny, nm, Math.min(dd, dim(ny, nm))); };
-  const cards = DATA.cards.filter(r => has(r.short)).map(r => {
+  const cards = D.cards.filter(r => has(r.short)).map(r => {
     const s = r.short, od = normDate(r.odate), cur = r.cur || 'SAR', sd = num(r.sday) || 1, dd = num(r.dday) || 1, lim = num(r.limit);
     const outAt = d => num(r.obal) + OUT(s, upto(od, d)) - IN(s, upto(od, d));
     const out = outAt(null), ls = lastStmt(sd);
     const stBal = outAt(ls), paidSince = IN(s, t => t.date > ls), due = Math.max(0, stBal - paidSince);
     const dueDate = dueAfter(ls, sd, dd), dleft = days(TODAY, dueDate);
     const minDue = Math.min(due, stBal * (num(r.minp) > 1 ? num(r.minp) / 100 : num(r.minp)));
-    const status = ent[s].dup ? 'Duplicate!' : due <= 0.005 ? 'No Dues' : dueDate < TODAY ? 'Overdue' : dleft <= SOON ? 'Pay Soon' : 'Bill Pending';
+    const status = ent[s]?.dup ? 'Duplicate!' : due <= 0.005 ? 'No Dues' : dueDate < TODAY ? 'Overdue' : dleft <= SOON ? 'Pay Soon' : 'Bill Pending';
     const statements = year => Array.from({ length: 12 }, (_, i) => {
       const m = i + 1, st = mkDate(year, m, Math.min(sd, dim(year, m)));
       const pv = addMonths(mkDate(year, m, 1), -1), [py, pm] = parts(pv), from = mkDate(py, pm, Math.min(sd, dim(py, pm)));
@@ -167,9 +176,9 @@ function compute() {
     return { r, s, cur, lim, out, outAt, avail: lim - out, util: lim ? out / lim : 0, ls, stBal, paidSince, due, minDue, dueDate, dleft, unbilled: OUT(s, t => t.date > ls), outSar: sar(out, cur), limSar: sar(lim, cur), dueSar: sar(due, cur), status, statements };
   });
   // fuel & vehicles
-  const fp = DATA.fuelprices.filter(p => has(p.grade) && has(p.price)).map(p => ({ g: p.grade, eff: normDate(p.eff) || '1900-01-01', price: num(p.price) })).sort((a, b) => a.eff < b.eff ? -1 : 1);
+  const fp = D.fuelprices.filter(p => has(p.grade) && has(p.price)).map(p => ({ g: p.grade, eff: normDate(p.eff) || '1900-01-01', price: num(p.price) })).sort((a, b) => a.eff < b.eff ? -1 : 1);
   const priceOn = (g, d) => { let p = null; fp.forEach(x => { if (x.g === g && x.eff <= d) p = x.price; }); return p; };
-  const vehicles = DATA.vehicles.filter(r => has(r.short)).map(r => {
+  const vehicles = D.vehicles.filter(r => has(r.short)).map(r => {
     const s = r.short, vt = (byTo[s] || []);
     const fills = vt.filter(t => t.cat === 'Fuel' && t.odo !== null).sort((a, b) => a.odo - b.odo || (a.date < b.date ? -1 : 1));
     fills.forEach((t, i) => {
@@ -195,11 +204,11 @@ function compute() {
     const kmto = nextSvc !== null ? nextSvc - curkm : null;
     const docs = [['Insurance', r.ins], ['Istimara', r.ist], ['MVPI', r.mvpi]].filter(d => has(d[1])).map(([n, d]) => ({ n, d: normDate(d), left: days(TODAY, normDate(d)) }));
     const docMin = docs.length ? Math.min(...docs.map(d => d.left)) : null;
-    const status = ent[s].dup ? 'Duplicate!' : docMin !== null && docMin < 0 ? 'Expired' : kmto !== null && kmto <= 0 ? 'Service Due' : docMin !== null && docMin <= ALERT ? 'Renew Soon' : kmto !== null && kmto <= SVCW ? 'Service Soon' : 'OK';
+    const status = ent[s]?.dup ? 'Duplicate!' : docMin !== null && docMin < 0 ? 'Expired' : kmto !== null && kmto <= 0 ? 'Service Due' : docMin !== null && docMin <= ALERT ? 'Renew Soon' : kmto !== null && kmto <= SVCW ? 'Service Soon' : 'OK';
     return { r, s, fills, vt, curkm, kmrun, fuel, ltr, kpl, other, cpk: kmrun ? (fuel + other) / kmrun : null, nextSvc, kmto, docs, docMin, status, priceToday: priceOn(r.grade, TODAY) };
   });
   // chitty
-  const chitty = DATA.chitty.filter(r => has(r.short)).map(r => {
+  const chitty = D.chitty.filter(r => has(r.short)).map(r => {
     const s = r.short, cur = r.cur || 'SAR';
     const n = num(r.bn) + (byTo[s] || []).filter(t => t.type === 'Chitty Paid').length;
     const paid = num(r.bpaid) + IN(s), rec = num(r.brec) + OUT(s), dur = num(r.dur);
@@ -210,7 +219,7 @@ function compute() {
   });
   // price log
   const plog = {};
-  DATA.pricelog.forEach(p => { if (has(p.short) && has(p.month) && has(p.price)) (plog[p.short] = plog[p.short] || {})[String(p.month).slice(0, 7)] = num(p.price); });
+  D.pricelog.forEach(p => { if (has(p.short) && has(p.month) && has(p.price)) (plog[p.short] = plog[p.short] || {})[String(p.month).slice(0, 7)] = num(p.price); });
   const priceAt = (s, ym, cur) => { const h = plog[s] || {}; const ks = Object.keys(h).filter(k => k <= ym).sort(); return ks.length ? h[ks[ks.length - 1]] : cur; };
   // crypto / sip
   const holding = (r, priceKey) => {
@@ -222,8 +231,8 @@ function compute() {
     return { r, s, cur, units, inv, value, gain: value - inv, ret: inv ? (value - inv) / inv : null, valSar: sar(value, cur), invSar: sar(inv, cur), unitsAt, invAt,
       valueAt: (d, ym) => { const p = priceAt(s, ym, price); return p ? unitsAt(d) * p : invAt(d); } };
   };
-  const crypto = DATA.crypto.filter(r => has(r.short)).map(r => holding(r, 'price'));
-  const sip = DATA.sip.filter(r => has(r.short)).map(r => {
+  const crypto = D.crypto.filter(r => has(r.short)).map(r => holding(r, 'price'));
+  const sip = D.sip.filter(r => has(r.short)).map(r => {
     const h = holding(r, 'nav'), dd = num(r.dday);
     const active = (r.status || 'Active') === 'Active';
     const [y, m, d] = parts(TODAY);
@@ -233,7 +242,7 @@ function compute() {
     h.msar = sar(num(r.msip), h.cur);
     return h;
   });
-  const deposits = DATA.deposits.filter(r => has(r.short)).map(r => {
+  const deposits = D.deposits.filter(r => has(r.short)).map(r => {
     const s = r.short, cur = r.cur || 'SAR'; let rate = num(r.rate); if (rate > 1) rate /= 100;
     const prinAt = d => num(r.bprin) + IN(s, upto(null, d)) - OUT(s, upto(null, d));
     const start = normDate(r.start), mat = normDate(r.mat);
@@ -245,14 +254,14 @@ function compute() {
     const status = prin <= 0 ? 'Closed' : !mat ? 'Active' : mat < TODAY ? 'Matured' : dl <= ALERT ? 'Maturing Soon' : 'Active';
     return { r, s, cur, prin, value, matVal, dl, status, valSar: sar(value, cur), invSar: sar(prin, cur), valAt, prinAt };
   });
-  const people = DATA.people.filter(r => has(r.short)).map(r => {
+  const people = D.people.filter(r => has(r.short)).map(r => {
     const s = r.short, cur = r.cur || 'SAR';
     const balAt = d => num(r.obal) + IN(s, upto(null, d)) - OUT(s, upto(null, d));
     const bal = balAt(null), due = normDate(r.due), dl = due && Math.abs(bal) > 0.005 ? days(TODAY, due) : null;
     const status = Math.abs(bal) < 0.005 ? 'Settled' : !due ? (bal > 0 ? 'To Get' : 'To Pay') : due < TODAY ? 'Overdue' : dl <= ALERT ? 'Due Soon' : (bal > 0 ? 'To Get' : 'To Pay');
     return { r, s, cur, bal, balAt, given: IN(s), taken: OUT(s), dl, status, getSar: sar(Math.max(0, bal), cur), paySar: sar(Math.max(0, -bal), cur) };
   });
-  const subs = DATA.subscriptions.filter(r => has(r.short)).map(r => {
+  const subs = D.subscriptions.filter(r => has(r.short)).map(r => {
     const s = r.short, cur = r.cur || 'SAR', cm = CYCLE_M[r.cycle] ?? 0, active = r.active !== 'No';
     const lastTx = (byTo[s] || []).reduce((m, t) => t.date > m ? t.date : m, '');
     const last = [normDate(r.blast), lastTx].sort().pop() || '';
@@ -282,7 +291,7 @@ function compute() {
 
   // categories & budgets
   const cats = { Income: [], Expense: [] }, budget = {};
-  DATA.categories.forEach(c => { if (has(c.name) && cats[c.type]) { cats[c.type].push(c.name); if (c.type === 'Expense') budget[c.name] = num(c.budget); } });
+  D.categories.forEach(c => { if (has(c.name) && cats[c.type]) { cats[c.type].push(c.name); if (c.type === 'Expense') budget[c.name] = num(c.budget); } });
   const budgetTotal = Object.values(budget).reduce((a, b) => a + b, 0);
 
   // year series
@@ -302,7 +311,7 @@ function compute() {
       const liq = accounts.reduce((a, x) => a + ((x.od && d < x.od) ? 0 : sar(x.balAt(d), x.cur)), 0);
       const cc = cards.reduce((a, x) => a + ((x.r.odate && d < normDate(x.r.odate)) ? 0 : sar(x.outAt(d), x.cur)), 0);
       let rec = 0, pay = 0; people.forEach(p => { const b = sar(p.balAt(d), p.cur); if (b > 0) rec += b; else pay -= b; });
-      const chit = DATA.chitty.reduce((a, r) => a + sar(num(r.brec) - num(r.bpaid), r.cur || 'SAR'), 0)
+      const chit = D.chitty.reduce((a, r) => a + sar(num(r.brec) - num(r.bpaid), r.cur || 'SAR'), 0)
         + tx.filter(t => t.date <= d && t.type === 'Chitty Received').reduce((a, t) => a + t.sar, 0) - tx.filter(t => t.date <= d && t.type === 'Chitty Paid').reduce((a, t) => a + t.sar, 0);
       const inv = crypto.concat(sip).reduce((a, h) => a + sar(h.valueAt(d, ym), h.cur), 0) + deposits.reduce((a, x) => a + sar(x.valAt(d), x.cur), 0);
       return { liq, cc, rec, pay, chit, inv, nw: liq + inv + rec + Math.max(0, -chit) - cc - pay - Math.max(0, chit) };
@@ -407,7 +416,8 @@ async function syncNow(manual) {
     const j = await api('GET');
     const fresh = Object.fromEntries(TABS.map(t => [t, j.data[t] || []]));
     QUEUE.forEach(op => applyOpLocal(op, fresh));          // keep anything still pending
-    DATA = fresh; META.lastSync = Date.now(); META.lastErr = null; save(); compute();
+    DATA = fresh; META.lastSync = Date.now(); META.lastErr = null; save();
+    try { compute(); } catch (ce) { console.error(ce); META.lastErr = 'Data loaded, but one row could not be calculated: ' + ce.message; save(); }
     if (QUEUE.length) { _syncing = false; return syncNow(); }
     if (manual) toast('✓ Synced with Google Sheet');
     render();
@@ -621,7 +631,7 @@ function entOptions(groups, sel) {
   const out = [];
   groups.forEach(g => {
     const tab = GROUPS.find(x => x[1] === g)[0];
-    const items = DATA[tab].filter(r => has(r.short));
+    const items = DATA[tab].filter(r => has(r.short) && String(r.short).trim()).map(r => ({ ...r, short: String(r.short).trim() }));
     if (!items.length) return;
     out.push(`<optgroup label="${GLABEL[g]}">` + items.map(r => {
       const extra = g === 'ACC' ? (C.accounts.find(a => a.s === r.short) ? ' · ' + (r.cur || 'SAR') + ' ' + f0(C.accounts.find(a => a.s === r.short).bal) : '') : (r.name || r.coin || r.fund || r.make ? ' · ' + (r.name || r.coin || r.fund || (r.make + ' ' + (r.model || ''))) : '');
@@ -698,8 +708,8 @@ function pAdd(v) {
       if (odo && prevOdo) prev += ` · <b>${f0(odo - prevOdo)} km</b> since last fill`;
       if (odo && lastF && lastF.ltr) prev += ` · last fill mileage <b>${((odo - lastF.odo) / lastF.ltr).toFixed(2)} km/L</b>`;
     } else if (cross && amt) prev = `💱 ≈ ${tcur} ${f2(num($('#fRecv').value) || (cur === 'SAR' ? amt * C.FX : amt / C.FX))} arrives in ${esc(to)}`;
-    else if (from && C.ent[from]?.g === 'ACC' && amt) { const a = C.accounts.find(x => x.s === from); prev = `Balance after: <b>${a.cur} ${f2(a.bal - amt + (editing && editing.from === from ? num(editing.amt) : 0))}</b>`; }
-    else if (from && C.ent[from]?.g === 'CARD' && amt) { const c = C.cards.find(x => x.s === from); prev = `Card available after: <b>${c.cur} ${f2(c.avail - amt)}</b>`; }
+    else if (from && C.ent[from]?.g === 'ACC' && amt) { const a = C.accounts.find(x => x.s === from); if (a) prev = `Balance after: <b>${a.cur} ${f2(a.bal - amt + (editing && editing.from === from ? num(editing.amt) : 0))}</b>`; }
+    else if (from && C.ent[from]?.g === 'CARD' && amt) { const c = C.cards.find(x => x.s === from); if (c) prev = `Card available after: <b>${c.cur} ${f2(c.avail - amt)}</b>`; }
     $('#fPrev').innerHTML = prev; $('#fPrev').classList.toggle('hidden', !prev);
   };
   $('#fType').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; type = b.dataset.t; $$('#fType .chip').forEach(x => x.classList.toggle('on', x === b)); t.from = (LS.get('pfm_last', {}).from || {})[type] || ''; t.to = ''; $('#fFrom').value = ''; $('#fTo').value = ''; fill(); };
@@ -945,7 +955,7 @@ function pRegister(v) {
   $('#radd').onclick = () => { rows.push({}); draw(); const last = $$('#rgrid tbody tr').pop(); last?.querySelector('input,select')?.focus(); };
   $('#rtabs').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { UI.regTab = b.dataset.k; render(); } };
   $('#rsave').onclick = () => {
-    const clean = rows.map(r => Object.fromEntries(def.f.map(f => [f.k, r[f.k] ?? '']).filter(([, x]) => has(x)))).filter(r => Object.keys(r).length);
+    const clean = rows.map(r => Object.fromEntries(def.f.map(f => [f.k, typeof r[f.k] === 'string' ? r[f.k].trim() : (r[f.k] ?? '')]).filter(([, x]) => has(x)))).filter(r => Object.keys(r).length);
     if (def.g) { const s = clean.map(r => r.short).filter(Boolean); const d = s.find((x, i) => s.indexOf(x) !== i); if (d) return toast(`Short name “${d}” is used twice`); if (clean.some(r => !r.short)) return toast('Every row needs a Short Name'); }
     DATA[tab] = clean; queue({ action: 'saveTab', tab, rows: clean }); toast(`✓ ${def.label} saved`); render();
   };
