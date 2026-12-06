@@ -45,16 +45,21 @@ const OPT = {
   subcat: ['Streaming / Media', 'Software / Cloud', 'Telecom', 'Gym / Sports', 'Club / Association', 'Professional Body', 'News / Magazine', 'Shopping / Delivery', 'Other'],
   kind: ['Subscription', 'Membership'], itype: ['Fixed Deposit', 'Recurring Deposit', 'Gold / Silver', 'Stocks / Shares', 'Mutual Fund (Lumpsum)', 'Bonds / Sukuk', 'Real Estate', 'Other'],
   sipcat: ['Equity – Large Cap', 'Equity – Mid Cap', 'Equity – Small Cap', 'Equity – Flexi Cap', 'ELSS (Tax Saver)', 'Index Fund', 'Hybrid', 'Debt', 'Other'],
-  sipst: ['Active', 'Paused', 'Stopped'], yn: ['Yes', 'No'], ctype: ['Income', 'Expense']
+  sipst: ['Active', 'Paused', 'Stopped'], yn: ['Yes', 'No'], ctype: ['Income', 'Expense'],
+  comkind: ['Group Collection', 'Charity / Pledge', 'Advance Loan', 'Other Monthly']
 };
 const CYCLE_M = { Monthly: 1, Quarterly: 3, 'Half-Yearly': 6, Yearly: 12, 'One-time': 0, Lifetime: 0 };
 const F = (k, l, t = 'text', o = null, w) => ({ k, l, t, o, w });
 const REG = {
   accounts: { label: 'Bank Accounts & Cash', g: 'ACC', f: [F('short', 'Short Name ★'), F('name', 'Account Name', 'text', null, 'wide'), F('bank', 'Bank'), F('no', 'Account No.'), F('iban', 'IBAN / IFSC'), F('atype', 'Type', 'sel', 'atype'), F('country', 'Country', 'sel', 'country'), F('cur', 'Currency', 'sel', 'cur'), F('obal', 'Opening Balance', 'num'), F('odate', 'Opening Date', 'date')] },
+  cash: { label: 'Cash in Hand', g: 'ACC', f: [F('short', 'Short Name ★'), F('name', 'Cash Pocket / Wallet', 'text', null, 'wide'), F('cur', 'Currency', 'sel', 'cur'), F('country', 'Country', 'sel', 'country'), F('obal', 'Cash Available (opening)', 'num'), F('odate', 'Beginning Date', 'date'), F('notes', 'Notes', 'text', null, 'wide')] },
   cards: { label: 'Credit Cards', g: 'CARD', f: [F('short', 'Short Name ★'), F('name', 'Card Name', 'text', null, 'wide'), F('bank', 'Bank'), F('net', 'Network', 'sel', 'net'), F('last4', 'Last 4'), F('cur', 'Currency', 'sel', 'cur'), F('limit', 'Limit', 'num'), F('sday', 'Statement Day', 'num'), F('dday', 'Due Day', 'num'), F('minp', 'Min Due % (0.05)', 'num'), F('exp', 'Card Expiry', 'date'), F('fee', 'Annual Fee', 'num'), F('obal', 'Opening Outstanding', 'num'), F('odate', 'Opening Date', 'date')] },
+  cardplans: { label: 'Card Instalment Plans', f: [F('card', 'Card', 'ent', 'CARD'), F('desc', 'Purchase / Plan', 'text', null, 'wide'), F('pdate', 'Purchase Date', 'date'), F('total', 'Total Amount', 'num'), F('months', 'No. of Instalments', 'num'), F('monthly', 'Monthly Instalment (auto if blank)', 'num'), F('first', 'First Billed Statement (date)', 'date')] },
   vehicles: { label: 'Vehicles', g: 'VEH', f: [F('short', 'Short Name ★'), F('make', 'Make'), F('model', 'Model'), F('variant', 'Variant'), F('vtype', 'Type', 'sel', 'vtype'), F('year', 'Year', 'num'), F('plate', 'Plate No.'), F('vin', 'VIN / Chassis'), F('color', 'Colour'), F('grade', 'Fuel Grade', 'sel', 'grade'), F('tank', 'Tank (L)', 'num'), F('cur', 'Currency', 'sel', 'cur'), F('pdate', 'Purchase Date', 'date'), F('price', 'Purchase Price', 'num'), F('basekm', 'Base KM ★', 'num'), F('basedate', 'Base Date', 'date'), F('svcint', 'Service Interval km', 'num'), F('lastsvc', 'Last Service km', 'num'), F('ins', 'Insurance Expiry', 'date'), F('ist', 'Istimara Expiry', 'date'), F('mvpi', 'MVPI Expiry', 'date')] },
   fuelprices: { label: 'Fuel Prices', f: [F('grade', 'Fuel Grade', 'sel', 'grade'), F('eff', 'Effective From', 'date'), F('price', 'Price / Litre', 'num')] },
-  chitty: { label: 'Chitty / Kuri', g: 'CHIT', f: [F('short', 'Short Name ★'), F('name', 'Chitty Name', 'text', null, 'wide'), F('org', 'Organiser'), F('cur', 'Currency', 'sel', 'cur'), F('value', 'Chitty Value', 'num'), F('inst', 'Installment', 'num'), F('dur', 'Duration (months)', 'num'), F('start', 'First Installment', 'date'), F('bn', 'Paid Count Before', 'num'), F('bpaid', 'Paid Amount Before', 'num'), F('brec', 'Received Before', 'num')] },
+  chitty: { label: 'Chitty / Kuri', g: 'CHIT', f: [F('short', 'Short Name ★'), F('name', 'Chitty Name', 'text', null, 'wide'), F('org', 'Organiser'), F('cur', 'Currency', 'sel', 'cur'), F('value', 'Chitty Value (Sala)', 'num'), F('inst', 'Monthly Amount', 'num'), F('dur', 'Total Instalments', 'num'), F('start', 'Starting Period (1st instalment)', 'date'), F('bn', 'Instalments Paid So Far*', 'num'), F('bpaid', 'Amount Paid So Far*', 'num'), F('brec', 'Received So Far*', 'num')] },
+  commitments: { label: 'Monthly Commitments & Advances', g: 'COM', f: [F('short', 'Short Name ★'), F('name', 'Name / Purpose', 'text', null, 'wide'), F('kind', 'Kind', 'sel', 'comkind'), F('leader', 'Collected by / Team leader'), F('cur', 'Currency', 'sel', 'cur'), F('monthly', 'Monthly Amount', 'num'), F('payday', 'Payment Day (1-28)', 'num'), F('start', 'Start Date', 'date'), F('months', 'Total Months (optional)', 'num'), F('bloan', 'Advance / Loan Received*', 'num'), F('bpaid', 'Paid So Far*', 'num'), F('expcat', 'Count as Expense (category)', 'cat'), F('notes', 'Notes', 'text', null, 'wide')] },
+  teams: { label: 'Teams – Court Fee Account', g: 'TEAM', f: [F('short', 'Short Name ★'), F('name', 'Team Name', 'text', null, 'wide'), F('leader', 'Collected by'), F('cur', 'Currency', 'sel', 'cur'), F('obal', 'Opening (+ advance / − due)', 'num'), F('odate', 'Opening Date', 'date'), F('expcat', 'Expense Category', 'cat'), F('notes', 'Notes', 'text', null, 'wide')] },
   crypto: { label: 'Crypto', g: 'CRY', f: [F('short', 'Short Name ★'), F('coin', 'Coin'), F('plat', 'Exchange / Wallet'), F('ref', 'Ref'), F('cur', 'Currency', 'sel', 'cur'), F('bunits', 'Units at Start', 'num'), F('binv', 'Invested at Start', 'num'), F('asof', 'Start Date', 'date'), F('price', 'Current Price', 'num')] },
   sip: { label: 'SIP / Mutual Funds', g: 'SIP', f: [F('short', 'Short Name ★'), F('fund', 'Fund', 'text', null, 'wide'), F('amc', 'AMC / Platform'), F('folio', 'Folio'), F('cat', 'Category', 'sel', 'sipcat'), F('cur', 'Currency', 'sel', 'cur'), F('msip', 'Monthly SIP', 'num'), F('dday', 'Debit Day', 'num'), F('start', 'SIP Start', 'date'), F('status', 'Status', 'sel', 'sipst'), F('bunits', 'Units at Start', 'num'), F('binv', 'Invested at Start', 'num'), F('asof', 'Tracking Start', 'date'), F('nav', 'Current NAV', 'num')] },
   deposits: { label: 'Deposits, Gold & Other', g: 'FD', f: [F('short', 'Short Name ★'), F('name', 'Name', 'text', null, 'wide'), F('itype', 'Type', 'sel', 'itype'), F('bank', 'Bank / Platform'), F('ref', 'Ref'), F('cur', 'Currency', 'sel', 'cur'), F('bprin', 'Opening Principal', 'num'), F('rate', 'Interest p.a. (0.071)', 'num'), F('start', 'Start Date', 'date'), F('mat', 'Maturity Date', 'date'), F('manual', 'Current Value (manual)', 'num')] },
@@ -66,13 +71,16 @@ const REG = {
   settings: { label: 'Settings', f: [F('key', 'Setting'), F('value', 'Value')] }
 };
 const TABS = Object.keys(REG).concat(['transactions']);
-const GROUPS = [['accounts', 'ACC'], ['cards', 'CARD'], ['vehicles', 'VEH'], ['chitty', 'CHIT'], ['crypto', 'CRY'], ['sip', 'SIP'], ['deposits', 'FD'], ['people', 'PER'], ['subscriptions', 'SUB'], ['sources', 'SRC']];
-const GLABEL = { ACC: 'Accounts', CARD: 'Credit cards', VEH: 'Vehicles', CHIT: 'Chitty', CRY: 'Crypto', SIP: 'SIP', FD: 'Deposits & other', PER: 'People', SUB: 'Subscriptions', SRC: 'Income sources' };
+const GROUPS = [['accounts', 'ACC'], ['cash', 'ACC'], ['cards', 'CARD'], ['vehicles', 'VEH'], ['chitty', 'CHIT'], ['commitments', 'COM'], ['teams', 'TEAM'], ['crypto', 'CRY'], ['sip', 'SIP'], ['deposits', 'FD'], ['people', 'PER'], ['subscriptions', 'SUB'], ['sources', 'SRC']];
+const GLABEL = { COM: 'Commitments & advances', TEAM: 'Teams', ACC: 'Accounts & cash', CARD: 'Credit cards', VEH: 'Vehicles', CHIT: 'Chitty', CRY: 'Crypto', SIP: 'SIP', FD: 'Deposits & other', PER: 'People', SUB: 'Subscriptions', SRC: 'Income sources' };
 const TYPES = [
   { n: 'Expense', from: ['ACC', 'CARD'], to: ['VEH', 'SUB'], toOpt: true, c: '#E11D48', i: '−', h: 'Spending. Link a vehicle (fuel / service) or a subscription in “For”.' },
   { n: 'Income', from: ['SRC'], to: ['ACC'], fromOpt: true, c: '#059669', i: '+', h: 'Money received into an account.' },
   { n: 'Transfer', from: ['ACC'], to: ['ACC'], c: '#0284C7', i: '⇄', h: 'Between your own accounts (also SAR → INR remittance).' },
   { n: 'Card Payment', from: ['ACC'], to: ['CARD'], c: '#DB2777', i: '▭', h: 'Paying a credit-card bill.' },
+  { n: 'Team / Court Fee', from: ['ACC', 'CARD'], fromOpt: true, to: ['TEAM'], c: '#16A34A', i: '🏸', h: 'Court day: your share, what you paid and what others gave back to you.' },
+  { n: 'Monthly Commitment', from: ['ACC', 'CARD'], to: ['COM'], c: '#9333EA', i: '◷', h: 'Monthly collection, charity share or advance repayment.' },
+  { n: 'Advance Taken', from: ['COM'], to: ['ACC'], c: '#A855F7', i: '↓', h: 'Advance / loan received from a group fund.' },
   { n: 'Investment', from: ['ACC', 'CARD'], to: ['CRY', 'SIP', 'FD'], c: '#0D9488', i: '↗', h: 'Buy crypto, SIP instalment, new deposit or gold.' },
   { n: 'Redemption', from: ['CRY', 'SIP', 'FD'], to: ['ACC'], c: '#14B8A6', i: '↙', h: 'Sell / redeem an investment.' },
   { n: 'Chitty Paid', from: ['ACC', 'CARD'], to: ['CHIT'], c: '#D97706', i: 'C', h: 'Chitty installment paid.' },
@@ -83,12 +91,13 @@ const TYPES = [
   { n: 'Repaid', from: ['ACC', 'CARD'], to: ['PER'], c: '#4F46E5', i: '→', h: 'You paid back a loan you took.' }
 ];
 const TYPE = Object.fromEntries(TYPES.map(t => [t.n, t]));
+const EXTRA_CATS = ['Sports / Badminton', 'Charity / Palliative'];
 const VEH_CATS = ['Fuel', 'Vehicle – Service & Maintenance', 'Vehicle – Repair', 'Vehicle – Cleaning', 'Vehicle – Insurance & Registration', 'Vehicle – Other'];
 const STATUS = {
-  good: ['Settled', 'Active', 'Valid', 'Paid in Full', 'No Dues', 'Completed', 'Running', 'Active (No Expiry)', 'Paid', 'To Get', 'OK', 'Prize Taken'],
-  warn: ['Due Soon', 'Renew Soon', 'Maturing Soon', 'Pay Soon', 'Partly Paid', 'Bill Pending', 'Service Soon', 'Pending'],
+  good: ['Advance Paid', 'Up to date', 'Settled', 'Active', 'Valid', 'Paid in Full', 'No Dues', 'Completed', 'Running', 'Active (No Expiry)', 'Paid', 'To Get', 'OK', 'Prize Taken'],
+  warn: ['Due to Pay', 'Due Soon', 'Renew Soon', 'Maturing Soon', 'Pay Soon', 'Partly Paid', 'Bill Pending', 'Service Soon', 'Pending'],
   bad: ['Overdue', 'Expired', 'Unpaid', 'Overdrawn', 'Duplicate!', 'Service Due'],
-  info: ['Open', 'Matured', 'To Pay', 'Upcoming', 'Not Taken'],
+  info: ['Open', 'Matured', 'To Pay', 'Upcoming', 'Not Taken', 'Not Started'],
   mute: ['Cancelled', 'Closed', 'Stopped', 'Paused']
 };
 const pill = s => { if (!s) return ''; const k = Object.keys(STATUS).find(k => STATUS[k].includes(s)) || 'mute'; return `<span class="pill s-${k}">${esc(s)}</span>`; };
@@ -117,7 +126,7 @@ function compute() {
   const D = {};
   TABS.forEach(t => { D[t] = (Array.isArray(DATA[t]) ? DATA[t] : []).map(r => {
     const o = { ...r };
-    ['short', 'from', 'to', 'type', 'cat', 'cur', 'grade', 'key', 'name', 'cycle', 'status', 'atype', 'country', 'itype', 'active'].forEach(k => { if (k in o) o[k] = tr(o[k]); });
+    ['short', 'from', 'to', 'type', 'cat', 'cur', 'grade', 'card', 'kind', 'expcat', 'key', 'name', 'cycle', 'status', 'atype', 'country', 'itype', 'active'].forEach(k => { if (k in o) o[k] = tr(o[k]); });
     return o;
   }); });
 
@@ -134,6 +143,12 @@ function compute() {
     e.sar = sar(e.amt, e.cur);
     e.toAmt = !t.to ? 0 : (!e.tcur || e.tcur === e.cur) ? e.amt : has(t.recv) ? num(t.recv) : (e.cur === 'SAR' ? e.amt * FX : e.amt / FX);
     e.mon = e.date.slice(0, 7); e.units = num(t.units); e.odo = has(t.odo) ? num(t.odo) : null;
+    if (e.type === 'Team / Court Fee') { e.toAmt = e.amt; e.got = num(t.recv); e.share = num(t.share); }
+    const tr_ = e.to ? ent[e.to]?.r : null;
+    if (e.type === 'Expense') { e.expSar = e.sar; e.expCat = e.cat || 'Uncategorised'; }
+    else if (e.type === 'Monthly Commitment' && tr_ && has(tr_.expcat)) { e.expSar = e.sar; e.expCat = tr_.expcat; }
+    else if (e.type === 'Team / Court Fee') { e.expSar = sar(e.share, e.tcur || e.cur); e.expCat = (tr_ && tr_.expcat) || 'Sports / Badminton'; }
+    else e.expSar = 0;
     return e;
   }).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.created || a.id).localeCompare(String(b.created || b.id)));
   const byFrom = {}, byTo = {};
@@ -145,9 +160,10 @@ function compute() {
   const upto = (from, to) => t => (!from || t.date >= from) && (!to || t.date <= to);
 
   // accounts
-  const accounts = D.accounts.filter(r => has(r.short)).map(r => {
+  const GOT = (s, p) => (byFrom[s] || []).reduce((a, t) => a + (t.got && p(t) ? t.got : 0), 0);
+  const accounts = D.accounts.map(r => ({ ...r, _src: 'accounts' })).concat(D.cash.map(r => ({ ...r, atype: 'Cash', bank: r.bank || 'Cash', country: r.country || (r.cur === 'INR' ? 'India' : 'KSA'), _src: 'cash' }))).filter(r => has(r.short)).map(r => {
     const s = r.short, od = normDate(r.odate), cur = r.cur || 'SAR';
-    const balAt = d => num(r.obal) + IN(s, upto(od, d)) - OUT(s, upto(od, d));
+    const balAt = d => num(r.obal) + IN(s, upto(od, d)) - OUT(s, upto(od, d)) + GOT(s, upto(od, d));
     const bal = balAt(null), last = [...(byFrom[s] || []), ...(byTo[s] || [])].reduce((m, t) => t.date > m ? t.date : m, '');
     return { r, s, cur, od, balAt, bal, sar: sar(bal, cur), last, inn: IN(s, upto(od)), out: OUT(s, upto(od)), status: ent[s]?.dup ? 'Duplicate!' : bal < 0 ? 'Overdrawn' : 'Active' };
   });
@@ -158,7 +174,17 @@ function compute() {
     const s = r.short, od = normDate(r.odate), cur = r.cur || 'SAR', sd = num(r.sday) || 1, dd = num(r.dday) || 1, lim = num(r.limit);
     const outAt = d => num(r.obal) + OUT(s, upto(od, d)) - IN(s, upto(od, d));
     const out = outAt(null), ls = lastStmt(sd);
-    const stBal = outAt(ls), paidSince = IN(s, t => t.date > ls), due = Math.max(0, stBal - paidSince);
+    // instalment plans: only the billed instalments are due; the rest is 'instalment balance'
+    const plans = D.cardplans.filter(p => p.card === s && num(p.total) > 0).map(p => {
+      const total = num(p.total), n = num(p.months) || 1, mon = num(p.monthly) || total / n, pd = normDate(p.pdate) || TODAY;
+      let first = normDate(p.first); if (!first) { const [y, m, dd_] = parts(pd); first = dd_ <= sd ? mkDate(y, m, Math.min(sd, dim(y, m))) : addMonths(mkDate(y, m, Math.min(sd, dim(y, m))), 1); }
+      const billedAt = st => { if (st < first) return 0; const [a1, b1] = parts(first), [a2, b2] = parts(st); return Math.min(n, (a2 - a1) * 12 + (b2 - b1) + 1); };
+      const unbilledAt = st => (pd > st ? 0 : Math.max(0, total - mon * billedAt(st)));
+      return { p, total, n, mon, first, billedAt, unbilledAt, billed: billedAt(ls), left: Math.max(0, n - billedAt(ls)), bal: unbilledAt(ls) };
+    });
+    const instAt = st => plans.reduce((a, q) => a + q.unbilledAt(st), 0);
+    const instBal = instAt(ls);
+    const stTotal = outAt(ls), stBal = Math.max(0, stTotal - instBal), paidSince = IN(s, t => t.date > ls), due = Math.max(0, stBal - paidSince);
     const dueDate = dueAfter(ls, sd, dd), dleft = days(TODAY, dueDate);
     const minDue = Math.min(due, stBal * (num(r.minp) > 1 ? num(r.minp) / 100 : num(r.minp)));
     const status = ent[s]?.dup ? 'Duplicate!' : due <= 0.005 ? 'No Dues' : dueDate < TODAY ? 'Overdue' : dleft <= SOON ? 'Pay Soon' : 'Bill Pending';
@@ -169,11 +195,11 @@ function compute() {
       if (od && st < od) return { st, from, ddt, skip: true };
       const charges = OUT(s, t => t.date > from && t.date <= st && (!od || t.date >= od));
       const pays = IN(s, t => t.date > from && t.date <= st && (!od || t.date >= od));
-      const closing = outAt(st), paidByDue = IN(s, t => t.date > st && t.date <= ddt);
-      let stt = st > TODAY ? 'Upcoming' : closing <= 0.005 ? 'No Dues' : paidByDue >= closing - 0.005 ? 'Paid in Full' : ddt < TODAY ? 'Overdue' : paidByDue > 0 ? 'Partly Paid' : 'Bill Pending';
-      return { st, from, ddt, charges, pays, closing, minDue: Math.max(0, closing) * num(r.minp), paidByDue, after: Math.max(0, closing - paidByDue), status: stt, util: lim ? closing / lim : 0 };
+      const closing = outAt(st), inst = instAt(st), actual = Math.max(0, closing - inst), paidByDue = IN(s, t => t.date > st && t.date <= ddt);
+      let stt = st > TODAY ? 'Upcoming' : actual <= 0.005 ? 'No Dues' : paidByDue >= actual - 0.005 ? 'Paid in Full' : ddt < TODAY ? 'Overdue' : paidByDue > 0 ? 'Partly Paid' : 'Bill Pending';
+      return { st, from, ddt, charges, pays, closing, inst, actual, minDue: actual * (num(r.minp) > 1 ? num(r.minp) / 100 : num(r.minp)), paidByDue, after: Math.max(0, actual - paidByDue), status: stt, util: lim ? closing / lim : 0 };
     });
-    return { r, s, cur, lim, out, outAt, avail: lim - out, util: lim ? out / lim : 0, ls, stBal, paidSince, due, minDue, dueDate, dleft, unbilled: OUT(s, t => t.date > ls), outSar: sar(out, cur), limSar: sar(lim, cur), dueSar: sar(due, cur), status, statements };
+    return { r, s, cur, lim, out, outAt, plans, instBal, instAt, stTotal, avail: lim - out, util: lim ? out / lim : 0, ls, stBal, paidSince, due, minDue, dueDate, dleft, unbilled: OUT(s, t => t.date > ls), outSar: sar(out, cur), limSar: sar(lim, cur), dueSar: sar(due, cur), status, statements };
   });
   // fuel & vehicles
   const fp = D.fuelprices.filter(p => has(p.grade) && has(p.price)).map(p => ({ g: p.grade, eff: normDate(p.eff) || '1900-01-01', price: num(p.price) })).sort((a, b) => a.eff < b.eff ? -1 : 1);
@@ -215,7 +241,42 @@ function compute() {
     const rem = dur ? Math.max(0, dur - n) : null, next = rem && has(r.start) ? addMonths(normDate(r.start), n) : '';
     const dl = next ? days(TODAY, next) : null;
     const status = rem === 0 ? 'Completed' : !next ? 'Running' : next < TODAY ? 'Overdue' : dl <= SOON ? 'Due Soon' : 'Running';
-    return { r, s, cur, n, paid, rec, net: rec - paid, rem, bal: (rem || 0) * num(r.inst), next, dl, status, prize: rec > 0 ? 'Prize Taken' : 'Not Taken', netSar: sar(rec - paid, cur), balSar: sar((rem || 0) * num(r.inst), cur) };
+    const toRec = rec > 0 ? 0 : num(r.value);
+    return { r, s, cur, n, paid, rec, net: rec - paid, rem, dur, toRec, bal: (rem || 0) * num(r.inst), next, dl, status, prize: rec > 0 ? 'Prize Taken' : 'Not Taken', netSar: sar(rec - paid, cur), balSar: sar((rem || 0) * num(r.inst), cur) };
+  });
+  // monthly commitments, group funds & advances
+  const firstDueOf = (start, pday) => { const [y, m, d] = parts(start); const pd = pday || d; const f = mkDate(y, m, Math.min(pd, dim(y, m))); return f < start ? addMonths(mkDate(y, m, Math.min(pd, dim(y, m))), 1) : f; };
+  const commitments = D.commitments.filter(r => has(r.short)).map(r => {
+    const s = r.short, cur = r.cur || 'SAR', mon = num(r.monthly), total = num(r.months), isLoan = r.kind === 'Advance Loan';
+    const paidAt = d => num(r.bpaid) + IN(s, upto(null, d)), loanAt = d => num(r.bloan) + OUT(s, upto(null, d));
+    const paid = paidAt(null), loan = loanAt(null), start = normDate(r.start);
+    const nPaid = (byTo[s] || []).length;
+    let res = { r, s, cur, mon, paid, loan, isLoan, nPaid, paidAt, loanAt };
+    if (!start || !mon) return Object.assign(res, { status: start ? 'Active' : 'Not Started', next: '', dl: null, expected: 0, due: 0, bal: isLoan ? loan - paid : null });
+    const first = firstDueOf(start, num(r.payday));
+    if (isLoan) {
+      const bal = Math.max(0, loan - paid), covered = Math.floor(paid / mon + 1e-6), next = bal > 0.005 ? addMonths(first, covered) : '';
+      const dl = next ? days(TODAY, next) : null, left = Math.ceil(bal / mon - 1e-6);
+      let expected = 0; for (let d = first, k = 0; d <= TODAY && expected < loan; d = addMonths(first, ++k)) expected = Math.min(loan, expected + mon);
+      const arrears = Math.max(0, expected - paid);
+      const status = bal <= 0.005 ? 'Settled' : next > TODAY && first > TODAY ? 'Not Started' : arrears > 0.005 ? 'Overdue' : dl <= SOON ? 'Due Soon' : 'Running';
+      return Object.assign(res, { bal, left, next, dl, expected, due: arrears, status, balSar: sar(bal, cur), dueSar: sar(arrears, cur), endDate: bal > 0 ? addMonths(first, covered + left - 1) : '' });
+    }
+    let nDue = 0; for (let d = first; d <= TODAY && (!total || nDue < total); d = addMonths(first, nDue)) nDue++;
+    const expected = nDue * mon, diff = expected - paid;            // + arrears, − advance
+    const covered = Math.floor(paid / mon + 1e-6), next = total && covered >= total ? '' : addMonths(first, covered);
+    const dl = next ? days(TODAY, next) : null;
+    const remaining = total ? Math.max(0, total * mon - paid) : null;
+    const status = total && paid >= total * mon - 0.005 ? 'Completed' : first > TODAY ? 'Not Started' : diff > 0.005 ? 'Overdue' : diff < -0.005 ? 'Advance Paid' : dl !== null && dl <= SOON ? 'Due Soon' : 'Up to date';
+    return Object.assign(res, { nDue, expected, due: Math.max(0, diff), adv: Math.max(0, -diff), remaining, next, dl, status, dueSar: sar(Math.max(0, diff), cur), monthsLeft: total ? Math.max(0, total - covered) : null });
+  });
+  const teams = D.teams.filter(r => has(r.short)).map(r => {
+    const s = r.short, cur = r.cur || 'SAR', od = normDate(r.odate);
+    const days_ = (byTo[s] || []).filter(t => t.type === 'Team / Court Fee' && (!od || t.date >= od));
+    const balAt = d => num(r.obal) + days_.filter(t => !d || t.date <= d).reduce((a, t) => a + t.amt - (t.got || 0) - (t.share || 0), 0);
+    const bal = balAt(null), share = days_.reduce((a, t) => a + (t.share || 0), 0), paid = days_.reduce((a, t) => a + t.amt, 0), got = days_.reduce((a, t) => a + (t.got || 0), 0);
+    const status = Math.abs(bal) < 0.005 ? 'Settled' : bal > 0 ? 'Advance Paid' : 'Due to Pay';
+    return { r, s, cur, bal, balAt, share, paid, got, days: days_, plays: days_.filter(t => t.share > 0).length, status, balSar: sar(bal, cur) };
   });
   // price log
   const plog = {};
@@ -284,14 +345,19 @@ function compute() {
   T.rec = people.reduce((a, x) => a + x.getSar, 0); T.pay = people.reduce((a, x) => a + x.paySar, 0);
   T.cards = cards.reduce((a, x) => a + x.outSar, 0); T.cardDue = cards.reduce((a, x) => a + x.dueSar, 0); T.limit = cards.reduce((a, x) => a + x.limSar, 0);
   T.chit = chitty.reduce((a, x) => a + x.netSar, 0);   // received − paid
-  T.assets = T.liquid + T.inv + T.rec + Math.max(0, -T.chit);
-  T.liab = T.cards + T.pay + Math.max(0, T.chit);
+  T.cardInst = cards.reduce((a, x) => a + sar(x.instBal, x.cur), 0);
+  T.comLoan = commitments.filter(x => x.isLoan).reduce((a, x) => a + (x.balSar || 0), 0);
+  T.comDue = commitments.reduce((a, x) => a + (x.dueSar || 0), 0);
+  T.teamAdv = teams.reduce((a, x) => a + Math.max(0, x.balSar), 0); T.teamDue = teams.reduce((a, x) => a + Math.max(0, -x.balSar), 0);
+  T.assets = T.liquid + T.inv + T.rec + Math.max(0, -T.chit) + T.teamAdv;
+  T.liab = T.cards + T.pay + Math.max(0, T.chit) + T.comLoan + T.teamDue;
   T.nw = T.assets - T.liab;
   T.subsYr = subs.reduce((a, x) => a + x.annual, 0);
 
   // categories & budgets
   const cats = { Income: [], Expense: [] }, budget = {};
   D.categories.forEach(c => { if (has(c.name) && cats[c.type]) { cats[c.type].push(c.name); if (c.type === 'Expense') budget[c.name] = num(c.budget); } });
+  EXTRA_CATS.forEach(c => { if (!cats.Expense.includes(c)) { cats.Expense.push(c); budget[c] = budget[c] || 0; } });
   const budgetTotal = Object.values(budget).reduce((a, b) => a + b, 0);
 
   // year series
@@ -301,9 +367,9 @@ function compute() {
     const inc = z(), exp = z(), byCat = {}, byType = {}, incCat = {};
     tx.forEach(t => {
       const i = months.indexOf(t.mon); if (i < 0) return;
-      if (t.type === 'Income') { inc[i] += t.sar; (incCat[t.cat || 'Uncategorised'] = incCat[t.cat || 'Uncategorised'] || z())[i] += t.sar; }
-      else if (t.type === 'Expense') { exp[i] += t.sar; (byCat[t.cat || 'Uncategorised'] = byCat[t.cat || 'Uncategorised'] || z())[i] += t.sar; }
-      else (byType[t.type] = byType[t.type] || z())[i] += t.sar;
+      if (t.type === 'Income') { inc[i] += t.sar; (incCat[t.cat || 'Uncategorised'] = incCat[t.cat || 'Uncategorised'] || z())[i] += t.sar; return; }
+      if (t.expSar) { exp[i] += t.expSar; (byCat[t.expCat] = byCat[t.expCat] || z())[i] += t.expSar; }
+      if (t.type !== 'Expense' && !(t.type === 'Monthly Commitment' && t.expSar) && t.sar) (byType[t.type] = byType[t.type] || z())[i] += t.sar;
     });
     const nw = months.map(ym => {
       if (ym + '-01' > TODAY) return null;
@@ -314,7 +380,9 @@ function compute() {
       const chit = D.chitty.reduce((a, r) => a + sar(num(r.brec) - num(r.bpaid), r.cur || 'SAR'), 0)
         + tx.filter(t => t.date <= d && t.type === 'Chitty Received').reduce((a, t) => a + t.sar, 0) - tx.filter(t => t.date <= d && t.type === 'Chitty Paid').reduce((a, t) => a + t.sar, 0);
       const inv = crypto.concat(sip).reduce((a, h) => a + sar(h.valueAt(d, ym), h.cur), 0) + deposits.reduce((a, x) => a + sar(x.valAt(d), x.cur), 0);
-      return { liq, cc, rec, pay, chit, inv, nw: liq + inv + rec + Math.max(0, -chit) - cc - pay - Math.max(0, chit) };
+      const loans = commitments.filter(x => x.isLoan).reduce((a, x) => a + sar(Math.max(0, x.loanAt(d) - x.paidAt(d)), x.cur), 0);
+      const team = teams.reduce((a, x) => a + sar(x.balAt(d), x.cur), 0);
+      return { liq, cc, rec, pay, chit, inv, nw: liq + inv + rec + Math.max(0, -chit) - cc - pay - Math.max(0, chit) - loans + team };
     });
     return { months, inc, exp, byCat, byType, incCat, nw };
   };
@@ -328,9 +396,11 @@ function compute() {
   chitty.forEach(c => { if (c.status === 'Overdue' || c.status === 'Due Soon') A.push([c.status === 'Overdue' ? 'bad' : 'warn', `${c.s} installment ${c.status === 'Overdue' ? 'overdue' : 'due'} ${fmtD(c.next)}`, money(num(c.r.inst), c.cur), 'wallet']); });
   sip.forEach(h => { if (h.thism === 'Pending' || h.thism === 'Overdue') A.push([h.thism === 'Overdue' ? 'bad' : 'warn', `SIP ${h.s} ${h.thism.toLowerCase()} this month`, money(num(h.r.msip), h.cur), 'wallet']); });
   deposits.forEach(x => { if (x.status === 'Maturing Soon' || x.status === 'Matured') A.push(['info', `${x.r.name || x.s} ${x.status === 'Matured' ? 'matured' : 'matures'} ${fmtD(normDate(x.r.mat))}`, money(x.value, x.cur), 'wallet']); });
+  commitments.forEach(x => { if (x.status === 'Overdue') A.push(['bad', `${x.r.name || x.s} – ${x.isLoan ? 'repayment' : 'payment'} overdue`, money(x.due, x.cur), 'wallet']); else if (x.status === 'Due Soon') A.push(['warn', `${x.r.name || x.s} due ${fmtD(x.next)}`, money(x.mon, x.cur), 'wallet']); });
+  teams.forEach(x => { if (x.bal < -0.005) A.push(['warn', `${x.r.name || x.s}: court fee due`, money(-x.bal, x.cur), 'wallet']); });
   const ord = { bad: 0, warn: 1, info: 2 }; A.sort((a, b) => ord[a[0]] - ord[b[0]]);
 
-  C = { FX, ALERT, SOON, ent, tx, byFrom, byTo, accounts, cards, vehicles, chitty, crypto, sip, deposits, people, subs, T, cats, budget, budgetTotal, series, alerts: A, priceOn, sar };
+  C = { FX, ALERT, SOON, ent, tx, byFrom, byTo, accounts, commitments, teams, cards, vehicles, chitty, crypto, sip, deposits, people, subs, T, cats, budget, budgetTotal, series, alerts: A, priceOn, sar };
   return C;
 }
 
@@ -521,8 +591,8 @@ function pHome(v) {
     ${kpiTile('Expenses', money(exp), '#E11D48', svg('txns'))}
     ${ringTile('Savings rate', rate, '#7C3AED', `Saved <b>${money(net)}</b>`)}
     ${ringTile('Budget used', C.budgetTotal ? exp / C.budgetTotal : NaN, exp > C.budgetTotal ? '#E11D48' : '#D97706', `${money(exp)} of ${money(C.budgetTotal)}`)}
-    ${kpiTile('Card due now', money(T.cardDue), '#DB2777', svg('cards'), `Outstanding ${money(T.cards)}`)}
-    ${kpiTile('To get / To pay', `${f0(T.rec)} / ${f0(T.pay)}`, '#0284C7', svg('wallet'), 'SAR · people')}
+    ${kpiTile('Card due now', money(T.cardDue), '#DB2777', svg('cards'), `Outstanding ${f0(T.cards)}${T.cardInst ? ' · instalments ' + f0(T.cardInst) : ''}`)}
+    ${kpiTile('To get / To pay', `${f0(T.rec)} / ${f0(T.pay + T.comLoan + T.teamDue)}`, '#0284C7', svg('wallet'), 'SAR · people, advances, team')}
     ${kpiTile('Fuel this month', money(fuel), '#CA8A04', svg('vehicle'), `${f0(km)} km driven`)}
     ${kpiTile('Investments', money(T.inv), '#0D9488', svg('reports'), `Gain ${money(T.inv - T.invCost)}`)}
   </div>
@@ -585,17 +655,17 @@ function pHome(v) {
     { label: 'Budget', data: bud.map(x => x[1]), backgroundColor: '#E0E7FF', borderRadius: 6, barPercentage: .9, categoryPercentage: .8 },
     { label: 'Actual', data: bud.map(x => x[2]), backgroundColor: bud.map(x => x[2] > x[1] ? '#F43F5E' : '#8B5CF6'), borderRadius: 6, barPercentage: .55, categoryPercentage: .8 }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: legendB, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: SAR ${f0(c.parsed.x)}` } } }, scales: { x: { grid: { color: '#F1F5F9' } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } } });
-  const fromObj = {}; monthTx.filter(t => t.type === 'Expense').forEach(t => fromObj[t.from] = (fromObj[t.from] || 0) + t.sar);
+  const fromObj = {}; monthTx.filter(t => t.expSar && t.from).forEach(t => fromObj[t.from] = (fromObj[t.from] || 0) + t.expSar);
   const tf = topN(fromObj, 6);
   chart('chFrom', { type: 'doughnut', data: { labels: tf.map(x => x[0]), datasets: [{ data: tf.map(x => x[1]), backgroundColor: ['#0EA5E9', '#6366F1', '#14B8A6', '#22C55E', '#8B5CF6', '#06B6D4', '#94A3B8'], borderColor: '#fff', borderWidth: 3 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '50%', plugins: { legend: legendR, tooltip: tipSAR } } });
-  const wk = [0, 0, 0, 0, 0, 0, 0]; monthTx.filter(t => t.type === 'Expense').forEach(t => { wk[new Date(t.date + 'T12:00:00').getDay()] += t.sar; });
+  const wk = [0, 0, 0, 0, 0, 0, 0]; monthTx.filter(t => t.expSar).forEach(t => { wk[new Date(t.date + 'T12:00:00').getDay()] += t.expSar; });
   chart('chWeek', { type: 'radar', data: { labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], datasets: [{ label: 'Spent', data: wk, borderColor: '#EC4899', backgroundColor: 'rgba(236,72,153,.2)', pointBackgroundColor: '#EC4899' }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` SAR ${f0(c.parsed.r)}` } } }, scales: { r: { ticks: { display: false }, grid: { color: '#FCE7F3' }, angleLines: { color: '#FCE7F3' } } } } });
-  const liab = [['Credit cards', T.cards], ['Loans to pay', T.pay], ['Chitty to pay', Math.max(0, T.chit)]].filter(x => x[1] > 0);
-  chart('chLiab', { type: 'doughnut', data: { labels: liab.length ? liab.map(x => x[0]) : ['None'], datasets: [{ data: liab.length ? liab.map(x => x[1]) : [1], backgroundColor: liab.length ? ['#EC4899', '#F43F5E', '#F97316'] : ['#D1FAE5'], borderColor: '#fff', borderWidth: 3 }] },
+  const liab = [['Card – due', T.cards - T.cardInst], ['Card – instalments', T.cardInst], ['Loans to pay', T.pay], ['Advances to repay', T.comLoan], ['Team dues', T.teamDue], ['Chitty to pay', Math.max(0, T.chit)]].filter(x => x[1] > 0.5);
+  chart('chLiab', { type: 'doughnut', data: { labels: liab.length ? liab.map(x => x[0]) : ['None'], datasets: [{ data: liab.length ? liab.map(x => x[1]) : [1], backgroundColor: liab.length ? ['#EC4899', '#F9A8D4', '#F43F5E', '#A855F7', '#22C55E', '#F97316'] : ['#D1FAE5'], borderColor: '#fff', borderWidth: 3 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: legendR, tooltip: tipSAR, center: { text: f0(T.liab), sub: 'SAR owed', size: 18 } } }, plugins: [centerText] });
-  const dn = dim(year, mi + 1), daily = Array(dn).fill(0); monthTx.filter(t => t.type === 'Expense').forEach(t => daily[+t.date.slice(8) - 1] += t.sar);
+  const dn = dim(year, mi + 1), daily = Array(dn).fill(0); monthTx.filter(t => t.expSar).forEach(t => daily[+t.date.slice(8) - 1] += t.expSar);
   let cum = 0; const cumA = daily.map(x => cum += x);
   const ctxD = document.getElementById('chDaily')?.getContext('2d');
   if (ctxD) chart('chDaily', { type: 'bar', data: { labels: daily.map((_, i) => i + 1), datasets: [
@@ -620,7 +690,7 @@ function txRow(t) {
   const sign = t.type === 'Income' ? '+' : t.type === 'Expense' ? '−' : '';
   const cls = t.type === 'Income' ? 'pos' : t.type === 'Expense' ? 'neg' : '';
   const pending = QUEUE.some(o => (o.row && o.row.id === t.id));
-  const extra = t.ltr ? ` · ${f2(t.ltr)} L${t.kpl ? ' · ' + t.kpl.toFixed(1) + ' km/L' : ''}` : '';
+  const extra = t.ltr ? ` · ${f2(t.ltr)} L${t.kpl ? ' · ' + t.kpl.toFixed(1) + ' km/L' : ''}` : t.type === 'Team / Court Fee' ? ` · share ${f2(t.share || 0)}${t.got ? ' · got ' + f2(t.got) : ''}` : '';
   return `<div class="li" data-go="add" data-arg="${esc(t.id)}"><div class="av" style="background:${ty.c}1a;color:${ty.c}">${ty.i}</div>
     <div class="mid"><div class="t1">${esc(t.desc || t.cat || t.type)}</div><div class="t2">${esc(t.cat ? t.cat + ' · ' : '')}${esc(t.from || '')}${t.to ? ' → ' + esc(t.to) : ''}${extra}</div></div>
     <div class="amt ${cls}">${sign}${t.cur} ${f2(t.amt)}<small>${fmtD(t.date)}${pending ? ' · ⏳' : ''}</small></div></div>`;
@@ -630,8 +700,7 @@ function txRow(t) {
 function entOptions(groups, sel) {
   const out = [];
   groups.forEach(g => {
-    const tab = GROUPS.find(x => x[1] === g)[0];
-    const items = DATA[tab].filter(r => has(r.short) && String(r.short).trim()).map(r => ({ ...r, short: String(r.short).trim() }));
+    const items = GROUPS.filter(x => x[1] === g).flatMap(([tab]) => DATA[tab] || []).filter(r => has(r.short) && String(r.short).trim()).map(r => ({ ...r, short: String(r.short).trim() }));
     if (!items.length) return;
     out.push(`<optgroup label="${GLABEL[g]}">` + items.map(r => {
       const extra = g === 'ACC' ? (C.accounts.find(a => a.s === r.short) ? ' · ' + (r.cur || 'SAR') + ' ' + f0(C.accounts.find(a => a.s === r.short).bal) : '') : (r.name || r.coin || r.fund || r.make ? ' · ' + (r.name || r.coin || r.fund || (r.make + ' ' + (r.model || ''))) : '');
@@ -660,7 +729,10 @@ function pAdd(v) {
       <div id="wrapOdo"><label class="f">Odometer (km)</label><input class="in" id="fOdo" type="number" inputmode="numeric" value="${esc(t.odo ?? '')}" placeholder="Current km reading"></div>
       <div id="wrapUnits"><label class="f">Units / Qty</label><input class="in" id="fUnits" type="number" inputmode="decimal" step="any" value="${esc(t.units ?? '')}" placeholder="Coins or units bought / sold"></div>
       <div id="wrapRecv"><label class="f">Amount received in <span id="lRecvCur"></span></label><input class="in" id="fRecv" type="number" inputmode="decimal" step="0.01" value="${esc(t.recv ?? '')}" placeholder="Leave blank to convert at Settings rate"></div>
-      <div id="wrapPpl"><label class="f">Fuel price / L (only if different)</label><input class="in" id="fPpl" type="number" inputmode="decimal" step="0.01" value="${esc(t.ppl ?? '')}"></div>
+      <div id="wrapPpl"><label class="f">Price / Litre (today's pump price)</label><input class="in" id="fPpl" type="number" inputmode="decimal" step="0.001" value="${esc(t.ppl ?? '')}" placeholder="e.g. 2.33"></div>
+      <div id="wrapTeam" class="row2"><div><label class="f">My share today</label><input class="in" id="fShare" type="number" inputmode="decimal" step="0.01" value="${esc(t.share ?? '')}" placeholder="0.00"></div>
+        <div><label class="f">Received from others</label><input class="in" id="fGot" type="number" inputmode="decimal" step="0.01" value="${esc(t.type === 'Team / Court Fee' ? (t.recv ?? '') : '')}" placeholder="0.00"></div>
+        <div><label class="f">Court fee total (info)</label><input class="in" id="fFee" type="number" inputmode="decimal" step="0.01" value="${esc(t.fee ?? '')}" placeholder="optional"></div></div>
       <label class="f">Description</label><input class="in" id="fDesc" value="${esc(t.desc ?? '')}" placeholder="e.g. Grocery – Lulu" list="descList">
       <datalist id="descList">${[...new Set(DATA.transactions.slice(-200).map(x => x.desc).filter(Boolean))].slice(-60).map(d => `<option value="${esc(d)}">`).join('')}</datalist>
       <label class="f">Notes</label><input class="in" id="fNotes" value="${esc(t.notes ?? '')}">
@@ -675,6 +747,7 @@ function pAdd(v) {
     const ty = TYPE[type];
     $('#fHint').textContent = ty.h;
     const isIE = type === 'Income' || type === 'Expense';
+    $('#fAmt').placeholder = type === 'Team / Court Fee' ? 'I paid today (0 if none)' : '0.00';
     $('#wrapCat').classList.toggle('hidden', !isIE);
     if (isIE) {
       const cur = $('#fCat').value || t.cat;
@@ -682,7 +755,8 @@ function pAdd(v) {
       const freq = {}; DATA.transactions.slice(-300).filter(x => x.type === type && x.cat).forEach(x => freq[x.cat] = (freq[x.cat] || 0) + 1);
       $('#recentCats').innerHTML = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([c]) => `<button type="button" class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join('');
     } else $('#recentCats').innerHTML = '';
-    $('#lFrom').textContent = type === 'Income' ? 'From (source)' : 'From'; $('#lTo').textContent = type === 'Expense' ? 'For (optional)' : 'To';
+    $('#lFrom').textContent = type === 'Income' ? 'From (source)' : type === 'Team / Court Fee' ? 'Paid from / received into' : 'From'; $('#lTo').textContent = type === 'Expense' ? 'For (optional)' : type === 'Team / Court Fee' ? 'Team' : type === 'Monthly Commitment' ? 'Commitment / fund' : 'To';
+    if (type === 'Team / Court Fee' && !$('#fTo').value && C.teams.length === 1) t.to = C.teams[0].s;
     const fv = $('#fFrom').value || t.from, tv = $('#fTo').value || t.to;
     $('#fFrom').innerHTML = (ty.fromOpt ? '<option value="">– none –</option>' : '<option value="">– choose –</option>') + entOptions(ty.from, fv);
     $('#fTo').innerHTML = (ty.toOpt ? '<option value="">– none –</option>' : '<option value="">– choose –</option>') + entOptions(ty.to, tv);
@@ -695,18 +769,25 @@ function pAdd(v) {
     const tg = to ? C.ent[to]?.g : '';
     $('#wrapOdo').classList.toggle('hidden', tg !== 'VEH');
     $('#wrapUnits').classList.toggle('hidden', !((type === 'Investment' && ['CRY', 'SIP'].includes(tg)) || (type === 'Redemption' && ['CRY', 'SIP'].includes(C.ent[from]?.g))));
-    const cross = tcur && fcur && tcur !== fcur; $('#wrapRecv').classList.toggle('hidden', !cross); $('#lRecvCur').textContent = tcur;
+    const isTeam = type === 'Team / Court Fee';
+    const cross = !isTeam && tcur && fcur && tcur !== fcur; $('#wrapRecv').classList.toggle('hidden', !cross); $('#lRecvCur').textContent = tcur;
+    $('#wrapTeam').classList.toggle('hidden', !isTeam);
     const isFuel = cat === 'Fuel' && tg === 'VEH'; $('#wrapPpl').classList.toggle('hidden', !isFuel);
+    if (isFuel && !$('#fPpl').value) { const veh = C.vehicles.find(x => x.s === to); const lastP = veh && veh.fills.filter(f => f.id !== (editing && editing.id) && has(f.ppl)).pop(); const p = lastP ? num(lastP.ppl) : C.priceOn(veh?.r.grade, $('#fDate').value || TODAY); if (p) $('#fPpl').value = p; }
     let prev = '';
     if (isFuel) {
       const veh = C.vehicles.find(x => x.s === to), date = $('#fDate').value || TODAY;
-      const price = num($('#fPpl').value) || C.priceOn(veh?.r.grade, date);
+      const price = num($('#fPpl').value);
       const odo = num($('#fOdo').value);
       const lastF = veh ? veh.fills.filter(f => f.odo < (odo || Infinity)).pop() : null;
       const prevOdo = lastF ? lastF.odo : num(veh?.r.basekm);
-      prev = price ? `⛽ <b>${f2(amt / price)} L</b> at ${f2(price)}/L (${esc(veh?.r.grade || '')})` : '⚠️ No fuel price for this grade – add it in Register → Fuel Prices';
+      prev = price ? `⛽ <b>${f2(amt / price)} L</b> at ${f2(price)}/L (${esc(veh?.r.grade || '')})` : '⛽ Enter the price per litre shown on the pump';
       if (odo && prevOdo) prev += ` · <b>${f0(odo - prevOdo)} km</b> since last fill`;
       if (odo && lastF && lastF.ltr) prev += ` · last fill mileage <b>${((odo - lastF.odo) / lastF.ltr).toFixed(2)} km/L</b>`;
+    } else if (isTeam && to) { const tm = C.teams.find(x => x.s === to); const sh = num($('#fShare').value), got = num($('#fGot').value);
+      const after = (tm ? tm.bal - (editing && editing.type === 'Team / Court Fee' ? num(editing.amt) - num(editing.recv) - num(editing.share) : 0) : 0) + amt - got - sh;
+      prev = `🏸 Team balance after today: <b>${after >= 0 ? 'advance ' : 'due '}${tm ? tm.cur : ''} ${f2(Math.abs(after))}</b>`;
+    } else if (type === 'Monthly Commitment' && to) { const cm = C.commitments.find(x => x.s === to); if (cm) prev = cm.isLoan ? `Advance balance after: <b>${cm.cur} ${f2(Math.max(0, cm.bal - amt))}</b>` : `Status: <b>${cm.status}</b>${cm.due ? ' · arrears ' + cm.cur + ' ' + f2(cm.due) : cm.adv ? ' · advance ' + cm.cur + ' ' + f2(cm.adv) : ''}`;
     } else if (cross && amt) prev = `💱 ≈ ${tcur} ${f2(num($('#fRecv').value) || (cur === 'SAR' ? amt * C.FX : amt / C.FX))} arrives in ${esc(to)}`;
     else if (from && C.ent[from]?.g === 'ACC' && amt) { const a = C.accounts.find(x => x.s === from); if (a) prev = `Balance after: <b>${a.cur} ${f2(a.bal - amt + (editing && editing.from === from ? num(editing.amt) : 0))}</b>`; }
     else if (from && C.ent[from]?.g === 'CARD' && amt) { const c = C.cards.find(x => x.s === from); if (c) prev = `Card available after: <b>${c.cur} ${f2(c.avail - amt)}</b>`; }
@@ -721,17 +802,20 @@ function pAdd(v) {
     update();
   };
   $('#fCat').onchange = catChanged;
-  ['#fFrom', '#fTo', '#fAmt', '#fOdo', '#fRecv', '#fPpl', '#fDate'].forEach(s => $(s).addEventListener('input', update));
+  ['#fFrom', '#fTo', '#fAmt', '#fOdo', '#fRecv', '#fPpl', '#fDate', '#fShare', '#fGot'].forEach(s => $(s).addEventListener('input', update));
   const collect = () => {
     const row = { id: editing ? editing.id : uid(), date: $('#fDate').value, type, cat: (type === 'Income' || type === 'Expense') ? $('#fCat').value : '', desc: $('#fDesc').value.trim(),
       from: $('#fFrom').value, to: $('#fTo').value, amt: $('#fAmt').value, odo: $('#wrapOdo').classList.contains('hidden') ? '' : $('#fOdo').value,
       units: $('#wrapUnits').classList.contains('hidden') ? '' : $('#fUnits').value, ppl: $('#wrapPpl').classList.contains('hidden') ? '' : $('#fPpl').value,
-      recv: $('#wrapRecv').classList.contains('hidden') ? '' : $('#fRecv').value, notes: $('#fNotes').value.trim(),
+      recv: type === 'Team / Court Fee' ? $('#fGot').value : ($('#wrapRecv').classList.contains('hidden') ? '' : $('#fRecv').value), notes: $('#fNotes').value.trim(),
+      share: type === 'Team / Court Fee' ? $('#fShare').value : '', fee: type === 'Team / Court Fee' ? $('#fFee').value : '',
       created: editing ? editing.created : new Date().toISOString(), updated: new Date().toISOString(), device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Mobile' : 'PC' };
     const ty = TYPE[type];
-    const err = !row.date ? 'Pick a date' : !(num(row.amt) > 0) ? 'Enter an amount' : (!row.from && !ty.fromOpt) ? 'Pick where the money comes from' : (!row.to && !ty.toOpt) ? 'Pick where the money goes'
+    const isTeam = type === 'Team / Court Fee';
+    const err = !row.date ? 'Pick a date' : isTeam ? (!row.to ? 'Pick the team' : !(num(row.amt) > 0 || num(row.share) > 0 || num(row.recv) > 0) ? 'Enter your share, what you paid or what you received' : ((num(row.amt) > 0 || num(row.recv) > 0) && !row.from) ? 'Pick the account / cash used' : '')
+      : !(num(row.amt) > 0) ? 'Enter an amount' : (!row.from && !ty.fromOpt) ? 'Pick where the money comes from' : (!row.to && !ty.toOpt) ? 'Pick where the money goes'
       : ((type === 'Income' || type === 'Expense') && !row.cat) ? 'Pick a category' : (row.cat === 'Fuel' && C.ent[row.to]?.g !== 'VEH') ? 'For fuel, pick the vehicle in “For”'
-      : (C.ent[row.to]?.g === 'VEH' && !row.odo) ? 'Enter the odometer reading' : '';
+      : (C.ent[row.to]?.g === 'VEH' && !row.odo) ? 'Enter the odometer reading' : (row.cat === 'Fuel' && !(num(row.ppl) > 0)) ? 'Enter the price per litre' : '';
     return { row, err };
   };
   const doSave = again => {
@@ -767,11 +851,11 @@ function pTxns(v) {
     const q = F_.q.toLowerCase();
     let L = C.tx.filter(t => (F_.scope === 'all' || t.mon === UI.month) && (!F_.type || t.type === F_.type) && (!F_.acct || t.from === F_.acct || t.to === F_.acct)
       && (!q || [t.desc, t.cat, t.from, t.to, t.notes, t.type].join(' ').toLowerCase().includes(q)));
-    const inc = L.filter(t => t.type === 'Income').reduce((a, t) => a + t.sar, 0), exp = L.filter(t => t.type === 'Expense').reduce((a, t) => a + t.sar, 0);
+    const inc = L.filter(t => t.type === 'Income').reduce((a, t) => a + t.sar, 0), exp = L.reduce((a, t) => a + (t.expSar || 0), 0);
     $('#tsum').innerHTML = kpiTile('Income', money(inc), '#059669', svg('add')) + kpiTile('Expenses', money(exp), '#E11D48', svg('txns')) + kpiTile('Entries', f0(L.length), '#4F46E5', svg('reports'));
     L = L.slice().reverse(); const show = L.slice(0, 400);
     let html = '', day = '';
-    show.forEach(t => { if (t.date !== day) { day = t.date; const tot = L.filter(x => x.date === day && x.type === 'Expense').reduce((a, x) => a + x.sar, 0); html += `<div class="daygrp"><span>${fmtD(day)}</span><span>${tot ? 'Spent SAR ' + f0(tot) : ''}</span></div>`; } html += txRow(t); });
+    show.forEach(t => { if (t.date !== day) { day = t.date; const tot = L.filter(x => x.date === day).reduce((a, x) => a + (x.expSar || 0), 0); html += `<div class="daygrp"><span>${fmtD(day)}</span><span>${tot ? 'Spent SAR ' + f0(tot) : ''}</span></div>`; } html += txRow(t); });
     $('#tlist').innerHTML = html || '<div class="empty">No entries match. Tap + to add one.</div>';
     v._rows = L;
   };
@@ -794,15 +878,28 @@ function pWallet(v) {
   const sec = (t, html, link) => `<div class="sec-title" style="display:flex;justify-content:space-between;align-items:center">${t}${link ? `<a class="btn sm" data-go="register" data-arg="${link}">Edit</a>` : ''}</div>${html}`;
   v.innerHTML = `<div class="grid g4">
       ${kpiTile('Net worth', money(T.nw), '#4F46E5', svg('wallet'))}${kpiTile('Bank & cash', money(T.liquid), '#059669', svg('home'))}
-      ${kpiTile('Investments', money(T.inv), '#0D9488', svg('reports'))}${kpiTile('Owed (cards + loans)', money(T.cards + T.pay), '#E11D48', svg('cards'))}</div>
-    ${sec('Accounts & cash', `<div class="grid g4">${C.accounts.map((a, i) => `<div class="tile" style="background:${grads[i % grads.length]}" data-go="txns" onclick="UI.txFilter.acct='${esc(a.s)}';UI.txFilter.scope='all'">
+      ${kpiTile('Investments', money(T.inv), '#0D9488', svg('reports'))}${kpiTile('Owed (cards, loans, advances)', money(T.cards + T.pay + T.comLoan + T.teamDue), '#E11D48', svg('cards'))}</div>
+    ${sec('Bank accounts', `<div class="grid g4">${C.accounts.filter(a => a.r.atype !== 'Cash').map((a, i) => `<div class="tile" style="background:${grads[i % grads.length]}" data-go="txns" onclick="UI.txFilter.acct='${esc(a.s)}';UI.txFilter.scope='all'">
       <div class="n">${esc(a.s)} · ${esc(a.r.bank || '')}</div><div class="b">${a.cur} ${f2(a.bal)}</div><div class="s">${esc(a.r.atype || '')} ${a.r.no ? '· ' + esc(a.r.no) : ''}${a.cur === 'INR' ? ' · ≈ SAR ' + f0(a.sar) : ''}</div><div class="tag">${a.status !== 'Active' ? pill(a.status) : ''}</div></div>`).join('') || '<div class="empty">Add accounts in the Register</div>'}</div>`, 'accounts')}
+    ${sec('Cash in hand', `<div class="grid g4">${C.accounts.filter(a => a.r.atype === 'Cash').map(a => `<div class="tile" style="background:linear-gradient(135deg,#15803D,#22C55E 60%,#86EFAC)" data-go="txns" onclick="UI.txFilter.acct='${esc(a.s)}';UI.txFilter.scope='all'">
+      <div class="n">💵 ${esc(a.r.name || a.s)}</div><div class="b">${a.cur} ${f2(a.bal)}</div><div class="s">since ${fmtD(a.od) || 'start'} · in ${f0(a.inn)} · out ${f0(a.out)}</div><div class="tag">${a.status !== 'Active' ? pill(a.status) : ''}</div></div>`).join('') || '<div class="empty">Add your cash in Register → Cash in Hand</div>'}</div>`, 'cash')}
     ${sec('Credit cards', `<div class="grid g3">${C.cards.map(c => `<div class="tile cc" data-go="cards" data-arg="${esc(c.s)}">
       <div class="n">${esc(c.r.name || c.s)} ${c.r.last4 ? '•••• ' + esc(c.r.last4) : ''}</div><div class="b">${c.cur} ${f2(c.out)}</div>
-      <div class="s">Due ${c.cur} ${f2(c.due)} by ${fmtD(c.dueDate)} · Available ${f0(c.avail)}</div><div class="bar" style="margin-top:8px;background:rgba(255,255,255,.3)"><i style="width:${Math.min(100, c.util * 100)}%;background:#fff"></i></div><div class="tag">${pill(c.status)}</div></div>`).join('') || '<div class="empty">No cards</div>'}</div>`, 'cards')}
+      <div class="s">Pay ${c.cur} ${f2(c.due)} by ${fmtD(c.dueDate)}${c.instBal ? ' · instalments ' + f0(c.instBal) : ''} · avail. ${f0(c.avail)}</div><div class="bar" style="margin-top:8px;background:rgba(255,255,255,.3)"><i style="width:${Math.min(100, c.util * 100)}%;background:#fff"></i></div><div class="tag">${pill(c.status)}</div></div>`).join('') || '<div class="empty">No cards</div>'}</div>`, 'cards')}
     <div class="grid g2" style="margin-top:4px">
       <div>${sec('People – lent & borrowed', `<div class="card" style="padding:6px 14px"><div class="list">${C.people.map(p => `<div class="li"><div class="av" style="background:${p.bal >= 0 ? '#D1FAE5' : '#FFE4E6'};color:${p.bal >= 0 ? '#047857' : '#BE123C'}">${esc(String(p.s).slice(0, 2))}</div><div class="mid"><div class="t1">${esc(p.r.name || p.s)}</div><div class="t2">${esc(p.r.rel || '')}${p.r.due ? ' · due ' + fmtD(normDate(p.r.due)) : ''}</div></div><div class="amt ${p.bal >= 0 ? 'pos' : 'neg'}">${p.cur} ${f0(Math.abs(p.bal))}<small>${pill(p.status)}</small></div></div>`).join('') || '<div class="empty">No entries</div>'}</div></div>`, 'people')}</div>
-      <div>${sec('Chitty', `<div class="card" style="padding:6px 14px"><div class="list">${C.chitty.map(c => `<div class="li"><div class="av" style="background:#FEF3C7;color:#B45309">C</div><div class="mid"><div class="t1">${esc(c.r.name || c.s)}</div><div class="t2">${c.n}/${num(c.r.dur)} paid · ${c.prize}${c.next ? ' · next ' + fmtD(c.next) : ''}</div><div class="bar" style="margin-top:6px"><i style="width:${num(c.r.dur) ? c.n / num(c.r.dur) * 100 : 0}%"></i></div></div><div class="amt">${c.cur} ${f0(c.paid)}<small>${pill(c.status)}</small></div></div>`).join('') || '<div class="empty">No chitty</div>'}</div></div>`, 'chitty')}</div>
+      <div>${sec('Chitty', `<div class="card" style="padding:6px 14px"><div class="list">${C.chitty.map(c => `<div class="li"><div class="av" style="background:#FEF3C7;color:#B45309">C</div><div class="mid"><div class="t1">${esc(c.r.name || c.s)}</div><div class="t2">${c.n}/${num(c.r.dur)} paid · ${c.rem ?? '–'} left · ${c.cur} ${f0(num(c.r.inst))}/month${c.next ? ' · next ' + fmtD(c.next) : ''}</div>
+      <div class="t2">Paid ${f0(c.paid)} · ${c.rec > 0 ? 'Received ' + f0(c.rec) : 'To receive ' + f0(c.toRec)} · Balance to pay <b>${f0(c.bal)}</b></div><div class="bar" style="margin-top:6px"><i style="width:${num(c.r.dur) ? c.n / num(c.r.dur) * 100 : 0}%"></i></div></div><div class="amt">${pill(c.prize)}<small>${pill(c.status)}</small></div></div>`).join('') || '<div class="empty">No chitty</div>'}</div></div>`, 'chitty')}</div>
+    </div>
+    <div class="grid g2" style="margin-top:4px">
+      <div>${sec('Monthly commitments & advances', `<div class="card" style="padding:6px 14px"><div class="list">${C.commitments.map(x => `<div class="li"><div class="av" style="background:#F3E8FF;color:#7E22CE">${x.isLoan ? '↓' : '◷'}</div><div class="mid"><div class="t1">${esc(x.r.name || x.s)}</div>
+        <div class="t2">${esc(x.r.kind || '')}${x.r.leader ? ' · ' + esc(x.r.leader) : ''} · ${x.cur} ${f0(x.mon)}/month${x.next ? ' · next ' + fmtD(x.next) : ''}</div>
+        <div class="t2">${x.isLoan ? `Advance ${f0(x.loan)} · repaid ${f0(x.paid)} · balance <b>${f0(x.bal || 0)}</b>${x.left ? ' · ' + x.left + ' months left' : ''}` : `Paid ${f0(x.paid)} of ${f0(x.expected)} due so far${x.due ? ' · <b class="neg">arrears ' + f0(x.due) + '</b>' : x.adv ? ' · <b class="pos">advance ' + f0(x.adv) + '</b>' : ''}${x.monthsLeft !== null && x.monthsLeft !== undefined ? ' · ' + x.monthsLeft + ' months left' : ''}`}</div></div>
+        <div class="amt">${pill(x.status)}</div></div>`).join('') || '<div class="empty">Add group collections, charity shares or advances in the Register</div>'}</div></div>`, 'commitments')}</div>
+      <div>${sec('Team court-fee account', `<div class="card" style="padding:6px 14px">${C.teams.map(x => `<div class="li" style="cursor:default"><div class="av" style="background:#DCFCE7;color:#15803D">🏸</div><div class="mid"><div class="t1">${esc(x.r.name || x.s)}</div>
+        <div class="t2">${x.plays} play days · my share ${f0(x.share)} · paid ${f0(x.paid)} · received ${f0(x.got)}</div></div><div class="amt ${x.bal >= 0 ? 'pos' : 'neg'}">${x.cur} ${f2(Math.abs(x.bal))}<small>${pill(x.status)}</small></div></div>
+        <div class="tblwrap" style="max-height:220px;margin:4px 0 10px"><table class="t"><thead><tr><th>Date</th><th class="n">Court fee</th><th class="n">My share</th><th class="n">I paid</th><th class="n">Received</th><th class="n">Balance</th></tr></thead><tbody>
+        ${(() => { let b = num(x.r.obal); return x.days.map(t => { b += t.amt - (t.got || 0) - (t.share || 0); return { t, b }; }).reverse().slice(0, 30).map(({ t, b }) => `<tr data-go="add" data-arg="${esc(t.id)}" style="cursor:pointer"><td>${fmtD(t.date)}</td><td class="n">${has(t.fee) ? f2(num(t.fee)) : ''}</td><td class="n">${f2(t.share || 0)}</td><td class="n">${f2(t.amt)}</td><td class="n">${f2(t.got || 0)}</td><td class="n ${b >= 0 ? 'pos' : 'neg'}">${f2(b)}</td></tr>`).join(''); })()}</tbody></table></div>`).join('') || '<div class="empty">Add your team in Register → Teams</div>'}</div>`, 'teams')}</div>
     </div>
     ${sec('Investments', `<div class="card" style="padding:0"><div class="tblwrap" style="border:0;max-height:none"><table class="t"><thead><tr><th>Holding</th><th>Type</th><th class="n">Units</th><th class="n">Invested</th><th class="n">Value</th><th class="n">Gain</th><th class="n">Return</th><th>Status</th></tr></thead><tbody>
       ${C.crypto.map(h => `<tr><td><b>${esc(h.s)}</b> ${esc(h.r.coin || '')}</td><td>Crypto</td><td class="n">${h.units.toFixed(6)}</td><td class="n">${h.cur} ${f0(h.inv)}</td><td class="n">${h.cur} ${f0(h.value)}</td><td class="n ${h.gain >= 0 ? 'pos' : 'neg'}">${f0(h.gain)}</td><td class="n">${pct(h.ret)}</td><td></td></tr>`).join('')}
@@ -860,14 +957,16 @@ function pCards(v) {
   v.innerHTML = `<div class="toolbar"><div class="seg" id="csel">${C.cards.map(x => `<button data-c="${esc(x.s)}" class="${x.s === c.s ? 'on' : ''}">${esc(x.s)}</button>`).join('')}</div>
       <div class="seg" id="cy">${[y - 1, y, y + 1].map(yy => `<button data-y="${yy}" class="${yy === y ? 'on' : ''}">${yy}</button>`).join('')}</div></div>
     <div class="grid g4"><div class="tile cc"><div class="n">${esc(c.r.name || c.s)} ${c.r.last4 ? '•••• ' + esc(c.r.last4) : ''}</div><div class="b">${c.cur} ${f2(c.out)}</div><div class="s">Outstanding · limit ${f0(c.lim)}</div><div class="tag">${pill(c.status)}</div></div>
-      ${kpiTile('Amount due', `${c.cur} ${f2(c.due)}`, '#DB2777', svg('cards'), `by ${fmtD(c.dueDate)} · min ${f2(c.minDue)}`)}
+      ${kpiTile('Pay by due date', `${c.cur} ${f2(c.due)}`, '#DB2777', svg('cards'), `by ${fmtD(c.dueDate)} · statement ${f2(c.stBal)} · min ${f2(c.minDue)}`)}
       ${ringTile('Utilisation', c.util, c.util > .5 ? '#E11D48' : '#EC4899', `Available ${c.cur} ${f0(c.avail)}`)}
-      ${kpiTile('Unbilled spend', `${c.cur} ${f2(c.unbilled)}`, '#7C3AED', svg('txns'), `since ${fmtD(c.ls)}`)}</div>
+      ${kpiTile('Instalment balance', `${c.cur} ${f2(c.instBal)}`, '#7C3AED', svg('txns'), `not due yet · unbilled spend ${f2(c.unbilled)}`)}</div>
+    ${c.plans.length ? `<div class="sec-title">Instalment plans</div><div class="tblwrap" style="max-height:none"><table class="t"><thead><tr><th>Purchase</th><th>Date</th><th class="n">Total</th><th class="n">Monthly</th><th class="n">Billed</th><th class="n">Left</th><th class="n">Balance (not due yet)</th></tr></thead><tbody>
+      ${c.plans.map(q => `<tr><td><b>${esc(q.p.desc || '')}</b></td><td>${fmtD(normDate(q.p.pdate))}</td><td class="n">${f2(q.total)}</td><td class="n">${f2(q.mon)}</td><td class="n">${q.billed}/${q.n}</td><td class="n">${q.left}</td><td class="n"><b>${f2(q.bal)}</b></td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Charges vs payments <small>${y}</small></h3><div class="chartbox"><canvas id="cc1"></canvas></div></div>
       <div class="card"><h3>Spending categories on this card</h3><div class="chartbox"><canvas id="cc2"></canvas></div></div></div>
     <div class="sec-title">Statements ${y}</div>
-    <div class="tblwrap"><table class="t"><thead><tr><th>Statement</th><th>Cycle</th><th class="n">Charges</th><th class="n">Payments</th><th class="n">Closing</th><th class="n">Min due</th><th>Due date</th><th class="n">Paid by due</th><th class="n">Balance after</th><th>Status</th></tr></thead><tbody>
-    ${rows.map(r => r.skip ? `<tr><td>${fmtD(r.st)}</td><td colspan="9" class="hint">before opening date</td></tr>` : `<tr><td><b>${fmtD(r.st)}</b></td><td>${fmtD(r.from)} → ${fmtD(r.st)}</td><td class="n">${f2(r.charges)}</td><td class="n">${f2(r.pays)}</td><td class="n"><b>${f2(r.closing)}</b></td><td class="n">${f2(r.minDue)}</td><td>${fmtD(r.ddt)}</td><td class="n">${r.st > TODAY ? '' : f2(r.paidByDue)}</td><td class="n">${r.st > TODAY ? '' : f2(r.after)}</td><td>${pill(r.status)}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="tblwrap"><table class="t"><thead><tr><th>Statement</th><th>Cycle</th><th class="n">Charges</th><th class="n">Payments</th><th class="n">Closing (total)</th><th class="n">Instalment bal.</th><th class="n">Statement due</th><th class="n">Min due</th><th>Due date</th><th class="n">Paid by due</th><th class="n">Balance after</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(r => r.skip ? `<tr><td>${fmtD(r.st)}</td><td colspan="11" class="hint">before opening date</td></tr>` : `<tr><td><b>${fmtD(r.st)}</b></td><td>${fmtD(r.from)} → ${fmtD(r.st)}</td><td class="n">${f2(r.charges)}</td><td class="n">${f2(r.pays)}</td><td class="n">${f2(r.closing)}</td><td class="n">${r.inst ? f2(r.inst) : '–'}</td><td class="n"><b>${f2(r.actual)}</b></td><td class="n">${f2(r.minDue)}</td><td>${fmtD(r.ddt)}</td><td class="n">${r.st > TODAY ? '' : f2(r.paidByDue)}</td><td class="n">${r.st > TODAY ? '' : f2(r.after)}</td><td>${pill(r.status)}</td></tr>`).join('')}</tbody></table></div>`;
   $('#csel').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { UI.card = b.dataset.c; render(); } };
   $('#cy').onclick = e => { const b = e.target.closest('[data-y]'); if (b) { UI.repYear = +b.dataset.y; render(); } };
   const ok = rows.filter(r => !r.skip);
@@ -923,9 +1022,17 @@ function pVehicle(v) {
 /* =============================================================== pages: REGISTER (editor) */
 const CALC = {
   accounts: [['Balance', r => { const a = C.accounts.find(x => x.s === r.short); return a ? `${a.cur} ${f2(a.bal)}` : ''; }], ['Status', r => pill(C.accounts.find(x => x.s === r.short)?.status)]],
-  cards: [['Outstanding', r => { const c = C.cards.find(x => x.s === r.short); return c ? f2(c.out) : ''; }], ['Due', r => { const c = C.cards.find(x => x.s === r.short); return c ? `${f2(c.due)} · ${fmtD(c.dueDate)}` : ''; }], ['Status', r => pill(C.cards.find(x => x.s === r.short)?.status)]],
+  cards: [['Outstanding', r => { const c = C.cards.find(x => x.s === String(r.short || '').trim()); return c ? f2(c.out) : ''; }], ['Instalment bal.', r => { const c = C.cards.find(x => x.s === String(r.short || '').trim()); return c && c.instBal ? f2(c.instBal) : ''; }], ['Pay by due', r => { const c = C.cards.find(x => x.s === String(r.short || '').trim()); return c ? `${f2(c.due)} · ${fmtD(c.dueDate)}` : ''; }], ['Status', r => pill(C.cards.find(x => x.s === r.short)?.status)]],
   vehicles: [['Current km', r => f0(C.vehicles.find(x => x.s === r.short)?.curkm)], ['km/L', r => C.vehicles.find(x => x.s === r.short)?.kpl?.toFixed(2) || ''], ['Status', r => pill(C.vehicles.find(x => x.s === r.short)?.status)]],
-  chitty: [['Paid', r => { const c = C.chitty.find(x => x.s === r.short); return c ? `${c.n} · ${f0(c.paid)}` : ''; }], ['Next due', r => fmtD(C.chitty.find(x => x.s === r.short)?.next)], ['Status', r => pill(C.chitty.find(x => x.s === r.short)?.status)]],
+  cash: [['Cash now', r => { const a = C.accounts.find(x => x.s === String(r.short || '').trim()); return a ? `${a.cur} ${f2(a.bal)}` : ''; }], ['In / Out', r => { const a = C.accounts.find(x => x.s === String(r.short || '').trim()); return a ? `${f0(a.inn)} / ${f0(a.out)}` : ''; }]],
+  commitments: [['Paid', r => { const x = C.commitments.find(q => q.s === String(r.short || '').trim()); return x ? f0(x.paid) : ''; }],
+    ['Balance', r => { const x = C.commitments.find(q => q.s === String(r.short || '').trim()); return !x ? '' : x.isLoan ? 'to repay ' + f0(x.bal || 0) : x.due ? 'arrears ' + f0(x.due) : x.adv ? 'advance ' + f0(x.adv) : '0'; }],
+    ['Next due', r => fmtD(C.commitments.find(q => q.s === String(r.short || '').trim())?.next)], ['Status', r => pill(C.commitments.find(q => q.s === String(r.short || '').trim())?.status)]],
+  teams: [['Share / Paid / Got', r => { const x = C.teams.find(q => q.s === String(r.short || '').trim()); return x ? `${f0(x.share)} / ${f0(x.paid)} / ${f0(x.got)}` : ''; }], ['Balance', r => { const x = C.teams.find(q => q.s === String(r.short || '').trim()); return x ? f2(x.bal) : ''; }], ['Status', r => pill(C.teams.find(q => q.s === String(r.short || '').trim())?.status)]],
+  cardplans: [['Billed', r => { const c = C.cards.find(x => x.s === String(r.card || '').trim()); const q = c && c.plans.find(p => p.p.desc === r.desc && p.p.pdate === r.pdate); return q ? `${q.billed}/${q.n}` : ''; }], ['Balance', r => { const c = C.cards.find(x => x.s === String(r.card || '').trim()); const q = c && c.plans.find(p => p.p.desc === r.desc && p.p.pdate === r.pdate); return q ? f2(q.bal) : ''; }]],
+  chitty: [['Paid inst.', r => { const c = C.chitty.find(x => x.s === String(r.short || '').trim()); return c ? `${c.n}/${c.dur || '?'}` : ''; }], ['Balance inst.', r => C.chitty.find(x => x.s === String(r.short || '').trim())?.rem ?? ''],
+    ['Total paid', r => f0(C.chitty.find(x => x.s === String(r.short || '').trim())?.paid)], ['Received', r => f0(C.chitty.find(x => x.s === String(r.short || '').trim())?.rec)],
+    ['To pay', r => f0(C.chitty.find(x => x.s === String(r.short || '').trim())?.bal)], ['To receive', r => f0(C.chitty.find(x => x.s === String(r.short || '').trim())?.toRec)], ['Next due', r => fmtD(C.chitty.find(x => x.s === r.short)?.next)], ['Status', r => pill(C.chitty.find(x => x.s === r.short)?.status)]],
   crypto: [['Units', r => C.crypto.find(x => x.s === r.short)?.units.toFixed(6) || ''], ['Value', r => f0(C.crypto.find(x => x.s === r.short)?.value)], ['Gain', r => f0(C.crypto.find(x => x.s === r.short)?.gain)]],
   sip: [['Units', r => C.sip.find(x => x.s === r.short)?.units.toFixed(3) || ''], ['Value', r => f0(C.sip.find(x => x.s === r.short)?.value)], ['This month', r => pill(C.sip.find(x => x.s === r.short)?.thism)]],
   deposits: [['Value', r => f0(C.deposits.find(x => x.s === r.short)?.value)], ['Status', r => pill(C.deposits.find(x => x.s === r.short)?.status)]],
@@ -936,7 +1043,7 @@ function pRegister(v) {
   const tab = UI.regTab, def = REG[tab];
   const rows = clone(DATA[tab]); if (!rows.length) rows.push({});
   v.innerHTML = `<div class="tabs" id="rtabs">${Object.keys(REG).map(k => `<button data-k="${k}" class="${k === tab ? 'on' : ''}">${REG[k].label}</button>`).join('')}</div>
-    <div class="hint">Edit cells directly, then press <b>Save</b>. ${def.g ? 'The <b>Short Name</b> is what you pick in Transactions – keep it short and unique (e.g. ALR, SBI-NRE).' : ''} Grey columns are calculated.${tab === 'pricelog' ? ' Enter month-end prices / NAVs for crypto & SIP holdings.' : ''}</div>
+    <div class="hint">Edit cells directly, then press <b>Save</b>. ${def.g ? 'The <b>Short Name</b> is what you pick in Transactions – keep it short and unique (e.g. ALR, SBI-NRE).' : ''} Grey columns are calculated.${tab === 'pricelog' ? ' Enter month-end prices / NAVs for crypto & SIP holdings.' : tab === 'chitty' || tab === 'commitments' ? ' * = position on the day you start using the app; later payments come from Transactions.' : tab === 'cardplans' ? ' Record the full purchase on the card in Transactions, then add the plan here – only the billed instalments count as due.' : tab === 'teams' ? ' Daily court fees are entered in Transactions (type Team / Court Fee).' : ''}</div>
     <div class="tblwrap" id="rgrid"></div>
     <div class="actions" style="max-width:640px"><button class="btn" id="radd">＋ Add row</button><button class="btn pri" id="rsave">Save ${esc(def.label)}</button></div>`;
   const calc = CALC[tab] || [];
@@ -946,6 +1053,8 @@ function pRegister(v) {
   };
   const cellInput = (f, val) => {
     const v_ = esc(f.t === 'date' ? normDate(val) : (val ?? ''));
+    if (f.t === 'ent') { const opts = DATA[GROUPS.find(g => g[1] === f.o)[0]].map(x => String(x.short || '').trim()).filter(Boolean); return `<select data-k="${f.k}"><option value=""></option>${opts.map(o => `<option ${o === String(val ?? '').trim() ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`; }
+    if (f.t === 'cat') return `<select data-k="${f.k}"><option value=""></option>${C.cats.Expense.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     if (f.t === 'sel') return `<select data-k="${f.k}"><option value=""></option>${OPT[f.o].map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     return `<input data-k="${f.k}" class="${f.w || ''}" type="${f.t === 'date' ? 'date' : f.t === 'num' ? 'number' : 'text'}" ${f.t === 'num' ? 'step="any" inputmode="decimal"' : ''} value="${v_}">`;
   };
